@@ -1,0 +1,3 @@
+[submodule "vendor/c-core"]
+	path = vendor/c-core
+	url = https://github.com/yeatmangeorge/yemadiso-c-core.git
