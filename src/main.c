@@ -17,6 +17,11 @@ Err callback(YMDS_Str cmt_args, void *ctx) {
    return OK; 
 } 
 
+Err to_stdout_callback(YMDS_Str cmt_args, void *ctx){
+    fprintf(stdout, "%s", cmt_args.data);
+    //c here
+    return OK;
+}
 
 int main(int argc, char *argv[]){
     if(argc < 4) PANIC("Missing file, prefix, and cmd args\n");
@@ -35,7 +40,14 @@ int main(int argc, char *argv[]){
         if((input_file = fopen(path, "r")) == NULL) PANIC("Could not open file %s\n", path);
     }
 
-    Err err = cmtexe(input_file, prefix, (CmtexeCallback){.fn=callback, .ctx = &cmd});
+
+    Err err = cmtexe(input_file, prefix, (CmtexeCallback){
+        .fn = (ymds_str_eq(cmd, YMDS_STR("-")))
+                    ? to_stdout_callback
+                    : callback,
+        .ctx = &cmd
+    });
+
     fclose(input_file);
     return err;
 }

@@ -4,8 +4,9 @@
 #include "ymds_str.h"
 #include <stdio.h>
 
+typedef Err (*CmtexeCallbackFn)(YMDS_Str cmt_args, void *ctx);
 typedef struct{
-    Err (*fn)(YMDS_Str cmt_args, void *ctx);
+    CmtexeCallbackFn fn;
     void *ctx;
 } CmtexeCallback;
 

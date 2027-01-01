@@ -23,3 +23,21 @@ Will output:
 Hello, how do you do? Hello, I'm good, thank you.
 Hello, how do you do? Hello, I'm not good, bye.
 ```
+
+Providing "-" instead of a file will result in stdin being the input. Providing "-" instead of a command will result in each comment's args to stdout. As a concequence and as an example of how this can be useful, you can use cmtexe as a crude todo system:
+
+```c
+int main(){
+    //TODO Why is this returning an err code?
+    return 1;
+}
+//TODO Write the program 
+```
+```bash
+cmtexe main.c //TODO - | sed 's/^/-[] /' > todos.txt
+```
+Will produce the following todos file:
+```
+-[]  Why is this returning an err code?
+-[]  Write the program 
+```
