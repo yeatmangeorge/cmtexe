@@ -11,7 +11,6 @@ Err callback(YMDS_Str cmt_args, void *ctx) {
     char *buf = malloc(cmd_len);
     if(buf == NULL) return ERR;
 
-    //TODO NOT SAFE to access .data
     snprintf(buf, cmd_len, "%s %s", cmd->data,cmt_args.data);
     if(system(buf)!=OK) return ERR;
     free(buf);
