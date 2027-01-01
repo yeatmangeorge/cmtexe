@@ -1,0 +1,6 @@
+#!/bin/bash
+
+cc src/main.c \
+    -Ivendor/c-core/include \
+    -Iinclude \
+    -o .output/cmtexe
