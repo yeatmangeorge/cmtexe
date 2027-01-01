@@ -17,11 +17,12 @@ Err cmtexe(FILE *file, const YMDS_Str cmt_prefix, const CmtexeCallback callback)
     char *line = NULL; size_t len = 0; usize read;
     while ((read = getline(&line, &len, file)) != -1) {
         YMDS_Str l = {0}; 
-        if(ymds_str_from_c_str(&l, line)!=OK)PANIC("Could not read line %s", line);
+        if(ymds_str_from_c_str(&l, line)!=OK) return ERR;
         if(!ymds_str_is_prefixed(l, cmt_prefix)) continue;
 
-
-        callback.fn(l, callback.ctx);
+        YMDS_Str trimmed = ymds_str_trim(ymds_str_remove_leading_whitespace(l) ,cmt_prefix.len,0);
+        
+        if(callback.fn(trimmed, callback.ctx)!=OK) return ERR;
     }
 
     return OK;

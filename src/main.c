@@ -1,32 +1,42 @@
 #include <stdio.h>
+#include <string.h>
 
 #include "c_core_bom.h"
 #define CMTEXE_IMPL
 #include "cmtexe.h"
 
 Err callback(YMDS_Str cmt_args, void *ctx) {
-    ymds_str_debug_print(cmt_args);
+    YMDS_Str *cmd = (YMDS_Str*)ctx;
+    usize cmd_len = cmd->len + cmt_args.len + sizeof(' ');
+    char *buf = malloc(cmd_len);
+    if(buf == NULL) return ERR;
+
+    //TODO NOT SAFE to access .data
+    snprintf(buf, cmd_len, "%s %s", cmd->data,cmt_args.data);
+    if(system(buf)!=OK) return ERR;
+    free(buf);
    return OK; 
 } 
+
 
 int main(int argc, char *argv[]){
     if(argc < 4) PANIC("Missing file, prefix, and cmd args\n");
     char *path = argv[1];
     char *prefix_c_str = argv[2];
     YMDS_Str prefix = {0};
-    if(ymds_str_from_c_str(&prefix, prefix_c_str)!=OK){
-        PANIC("Could not parse prefix\n");
+    if(ymds_str_from_c_str(&prefix, prefix_c_str)!=OK) PANIC("Could not parse prefix\n");
+    char *cmd_c_str = argv[3];
+    YMDS_Str cmd = {0};
+    if(ymds_str_from_c_str(&cmd, cmd_c_str)!=OK) PANIC("Could not parse cmd\n");
+
+    FILE *input_file = NULL;
+    if(strcmp(path, "-") == 0){
+        input_file = stdin;
+    }else{
+        if((input_file = fopen(path, "r")) == NULL) PANIC("Could not open file %s\n", path);
     }
-    char *cmd = argv[3];
 
-    FILE *file;
-    if((file = fopen(path, "r")) == NULL){
-        PANIC("Could not open file %s\n", path);
-    }
-
-    cmtexe(file, prefix, (CmtexeCallback){.fn=callback});
-
-close_file:
-    fclose(file);
-    return 0;
+    Err err = cmtexe(input_file, prefix, (CmtexeCallback){.fn=callback, .ctx = &cmd});
+    fclose(input_file);
+    return err;
 }
