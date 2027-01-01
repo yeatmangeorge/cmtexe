@@ -18,6 +18,7 @@ Err cmtexe(FILE *file, const YMDS_Str cmt_prefix, const CmtexeCallback callback)
     while ((read = getline(&line, &len, file)) != -1) {
         YMDS_Str l = {0}; 
         if(ymds_str_from_c_str(&l, line)!=OK) return ERR;
+        l = ymds_str_remove_leading_whitespace(l);
         if(!ymds_str_is_prefixed(l, cmt_prefix)) continue;
 
         YMDS_Str trimmed = ymds_str_trim(ymds_str_remove_leading_whitespace(l) ,cmt_prefix.len,0);
