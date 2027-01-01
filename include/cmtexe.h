@@ -14,7 +14,7 @@ Err cmtexe(FILE *file, const YMDS_Str cmt_prefix, const CmtexeCallback callback)
 #ifdef CMTEXE_IMPL
 
 Err cmtexe(FILE *file, const YMDS_Str cmt_prefix, const CmtexeCallback callback){
-    char *line = NULL; size_t len = 0; usize read;
+    char *line = NULL; size_t len = 0; ssize_t read;
     while ((read = getline(&line, &len, file)) != -1) {
         YMDS_Str l = {0}; 
         if(ymds_str_from_c_str(&l, line)!=OK) return ERR;
